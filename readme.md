@@ -38,7 +38,7 @@ From the Anomalous root, run these commands.
 ./djinn run -- darwin-application-smoke
 ```
 
-The policy check exercises 14 outcomes on the host and verifies the
+The host tests cover both fixture descriptors and verify the
 object's imports. It can report a skip if the SDK is absent. The guest
 build requires that SDK. The smoke test boots with 96 and 320 MiB,
 checks that the refused write contributes no output and the retry produces

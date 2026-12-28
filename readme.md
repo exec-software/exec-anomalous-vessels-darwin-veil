@@ -1,19 +1,44 @@
-# anomalous-vessels-darwin-veil
+# Anomalous Darwin veil
 
-Ny policy for the Darwin compatibility profile. This unit mounts at `vessels/darwin-veil` in
-[Anomalous](https://github.com/exec-software/exec-anomalous).
+This pre-alpha Ny service handles the two BSD calls made by the Anomalous
+x86-64 Mach-O test program. It runs in its own user address space. The
+caller writes ten bytes to standard output and exits with status zero.
+The guest accepts one project-built executable. Dynamic loading, Mach IPC
+and general macOS applications remain outside this test.
+
+## How it works
+
+`darwin_veil.ny` reads one 56-byte request containing the selector and six
+arguments. It returns the accepted count for a successful write or asks
+the kernel to terminate the caller on exit. `entry.S` initializes the Ny
+heap and carries the invocation sequence through the native gates.
+`vessel.ld` separates the read-execute image from cleared private state
+and heap pages. The kernel owns the caller's saved frame and validates
+the reply before resuming it.
 
 ## Build and test
 
-Run `./setup.sh --components` in the Anomalous root to fetch the reviewed
-revisions. The root supplies the workspace, toolchain selection and integration
-targets. Follow its prerequisites for the selected target. To try local changes,
-edit the mounted checkout and run these commands from this unit's directory.
+Use an [Anomalous](https://github.com/exec-software/exec-anomalous)
+checkout that pins this revision at `vessels/darwin-veil`. Run
+`./setup.sh` from its root and install the guest SDK specified in
+`docs/optional-runtime.md`. The guest build checks the pinned compiler,
+assembler, interpreter, manifest and freestanding runtime. The smoke
+test also requires QEMU x86-64.
+
+From the Anomalous root, run these commands.
 
 ```sh
-../../djinn run -- darwin-veil-policy
-../../djinn run -- darwin-veil-policy
+./djinn run -- darwin-veil-policy
+./djinn run -- darwin-application-image
+./djinn run -- darwin-application-smoke
 ```
+
+The policy check exercises 14 outcomes on the host and verifies the
+object's imports. It can report a skip if the SDK is absent. The guest
+build requires that SDK. The smoke test boots with 96 and 320 MiB,
+checks the captured `anomalous` line, and verifies the exit and resource
+cleanup. Carry-set failures have host coverage only. The parent repository
+records the guest contract in ADR 0260.
 
 ## Package the source
 

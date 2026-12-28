@@ -1,0 +1,27 @@
+nildata 1
+object
+  schema is "djinn.project.v1"
+  name is "anomalous-vessels-darwin-veil"
+  version is "v1-rc.1"
+  build is an object
+    driver is "project-unit"
+    licenseFile is "license"
+    versionFile is "version"
+    packageFiles is an array
+      item is "darwin_veil.ny"
+      item is "readme.md"
+    end array
+    command is an array
+      item is "../../djinn"
+      item is "run"
+      item is "--"
+      item is "darwin-veil-policy"
+    end array
+    test is an array
+      item is "../../djinn"
+      item is "run"
+      item is "--"
+      item is "darwin-veil-policy"
+    end array
+  end object
+end object

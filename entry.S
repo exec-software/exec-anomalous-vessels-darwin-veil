@@ -10,11 +10,14 @@ darwin_veil_start:
     movl $4096, %esi
     callq nyrt_heap_init
     callq __ny_entry
-    # Completion resumes only when a second trap arrives. Close the first
-    # Ny context before reading that invocation in a fresh context.
-    cmpq $42, %rax
+    # Each completion resumes on the next trap. Finish the previous Ny
+    # context before opening another, only in the fixture's expected order.
+    cmpq $44, %rax                  # refused write
     jne .Lfailed
     callq __ny_entry
+    cmpq $42, %rax                  # accepted write
+    jne .Lfailed
+    callq __ny_entry                # exit must not return
 .Lfailed:
     ud2
 

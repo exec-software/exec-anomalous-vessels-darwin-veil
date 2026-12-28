@@ -38,7 +38,7 @@ object's imports. It can report a skip if the SDK is absent. The guest
 build requires that SDK. The smoke test boots with 96 and 320 MiB,
 checks the captured `anomalous` line, and verifies the exit and resource
 cleanup. Carry-set failures have host coverage only. The parent repository
-records the guest contract in ADR 0260.
+records the guest contract in [ADR 0266](https://github.com/exec-software/exec-anomalous/blob/codex/darwin-split-run/docs/adr/0266-run-a-static-darwin-program-through-a-ny-veil.md).
 
 ## Package the source
 

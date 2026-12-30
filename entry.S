@@ -11,10 +11,12 @@ darwin_veil_start:
     callq nyrt_heap_init
     callq __ny_entry
     # Each completion resumes on the next trap. Finish the previous Ny
-    # context before opening another, only in the fixture's expected order.
+    # context before opening another. A returning main writes directly.
+    # The descriptor test gets exactly one retry after its refusal.
     cmpq $44, %rax                  # refused write
-    jne .Lfailed
+    jne .Lcheck_write
     callq __ny_entry
+.Lcheck_write:
     cmpq $42, %rax                  # accepted write
     jne .Lfailed
     callq __ny_entry                # exit must not return

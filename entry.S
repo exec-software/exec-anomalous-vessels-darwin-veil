@@ -9,17 +9,21 @@ darwin_veil_start:
     movl $0x801000, %edi
     movl $4096, %esi
     callq nyrt_heap_init
+    # A completion resumes on the next trap. The SysV callee-saved R12
+    # holds the remaining write budget across each fresh Ny context.
+    movl $8, %r12d
     callq __ny_entry
-    # Each completion resumes on the next trap. Finish the previous Ny
-    # context before opening another. A returning main writes directly.
-    # The descriptor test gets exactly one retry after its refusal.
-    cmpq $44, %rax                  # refused write
+    cmpq $44, %rax                  # only the first write may be refused
     jne .Lcheck_write
+    movl $1, %r12d                  # descriptor test gets one retry
+.Lnext:
     callq __ny_entry
 .Lcheck_write:
     cmpq $42, %rax                  # accepted write
     jne .Lfailed
-    callq __ny_entry                # exit must not return
+    decl %r12d
+    jnz .Lnext
+    callq __ny_entry                # last allowed invocation must exit
 .Lfailed:
     ud2
 

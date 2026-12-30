@@ -1,9 +1,10 @@
 # Anomalous Darwin veil
 
 This pre-alpha Ny service handles BSD write and exit for x86-64 Darwin
-programs in isolated Anomalous guests. A C `main(void)` can write once
-to standard output and return zero through the runtime. The descriptor
-test first checks an invalid descriptor and then retries on stdout.
+programs in isolated Anomalous guests. A C `main(void)` can write to
+standard output up to eight times and return zero through the runtime.
+The descriptor test first checks an invalid descriptor and then retries
+once on stdout.
 The guest admits only the selected test contract. Mach IPC and general
 macOS applications remain outside this service.
 
@@ -16,10 +17,16 @@ accepted byte count with carry clear. On exit it
 asks the kernel to terminate the caller. `entry.S` initializes the Ny heap
 once and carries each invocation sequence through the native gates. When
 the next trap arrives, the service finishes the previous Ny context and
-checks its outcome before starting a fresh one. Only the first
-completion can request a retry. A second refusal, an unknown outcome
-or a return from the final invocation stops the service. The kernel
-checks which sequence the admitted image must follow.
+checks its outcome before starting a fresh one.
+
+The service keeps the remaining write count in R12, a callee-saved
+register in the veil's own context. Each successful write uses one
+slot. An initial refusal leaves exactly one slot for the retry. Once
+the slots are used, only the terminal invocation remains. A later
+refusal, an unknown outcome or a return from that terminal invocation
+stops the service. The kernel checks the admitted caller's sequence
+and byte limits before dispatching the next request.
+
 `vessel.ld` separates the read-execute image from cleared private state
 and heap pages. The kernel owns the caller's saved frame and validates
 the reply before resuming it.
@@ -50,8 +57,10 @@ For the direct write, use the Dimension kit's `make darwin-main-guest`
 with its matching Anomalous checkout and Darwin runtime. The program
 writes `Hello, Darwin!` followed by a newline, returns through the entry
 shim and exits with status zero. The guest must report one successful
-write and one exit, with no refused write. Both tests require complete
-resource cleanup.
+write and one exit, with no refused write. For a returning client that
+writes several times, check one successful reply per write and a single
+exit. The guest must reject a ninth write before dispatch. Every test
+requires complete resource cleanup.
 
 ## Package the source
 

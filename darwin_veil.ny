@@ -54,7 +54,7 @@ let class_diagnostic: i64 = 4
 let unix_exit: i64 = 1
 let unix_write: i64 = 4
 
-# Darwin EBADF. The first write uses an invalid descriptor.
+# Darwin EBADF. The descriptor test first writes to an invalid descriptor.
 let errno_bad_file: i64 = 9
 
 let standard_output: i64 = 1
